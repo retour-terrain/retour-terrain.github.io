@@ -94,6 +94,9 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #kList .when{font-size:.82rem;color:var(--muted);display:block;font-weight:400}
 #kList .btns{display:flex;gap:6px}
 #done[hidden]{display:none}
+.kine-only[hidden],.solo-only[hidden],#matautrebox[hidden]{display:none!important}
+.parq{display:grid;gap:10px}
+.parq label{grid-template-columns:1fr 92px;align-items:center;font-weight:500}
 @media (max-width:600px){.actions{position:static}}
 @media print{.actions,#out,button{display:none!important} body{background:#fff} fieldset{break-inside:avoid}}
 </style>
@@ -102,9 +105,12 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <div class="wrap">
 <header>
   <nav class="langs" aria-label="Langue · Language · Lingua · Idioma"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="it" lang="it">IT</button><button type="button" data-lang="es" lang="es">ES</button></nav>
-  <p class="sub" style="font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase">Fiche programme · patient puis kiné</p>
-  <h1>Fiche programme patient</h1>
-  <p class="sub">Le patient remplit la partie 1 (3 minutes, en salle d'attente), le kiné complète la partie 2. Le kiné décide du contenu du programme et le relit avant qu'il soit remis au patient.</p>
+  <p class="sub kine-only" style="font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase">Fiche programme · patient puis kiné</p>
+  <p class="sub solo-only" hidden style="font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase">Fiche programme · sans kiné</p>
+  <h1 class="kine-only">Fiche programme patient</h1>
+  <h1 class="solo-only" hidden>Votre programme sportif</h1>
+  <p class="sub solo-only" hidden>Remplissez cette fiche (5 minutes) : votre programme d'entraînement est préparé à partir de vos réponses. C'est un programme de forme général : il ne remplace pas l'avis d'un médecin ou d'un kiné.</p>
+  <p class="sub kine-only">Le patient remplit la partie 1 (3 minutes, en salle d'attente), le kiné complète la partie 2. Le kiné décide du contenu du programme et le relit avant qu'il soit remis au patient.</p>
   <p class="note"><b>Pas de nom de famille, pas de date de naissance, pas de numéro de dossier.</b> Un prénom ou des initiales suffisent. Rien n'est envoyé en ligne. La fiche est enregistrée <b>uniquement sur cet appareil</b> le temps de la compléter, puis supprimée après l'envoi (ou au bout de 30 jours).</p>
 </header>
 
@@ -121,7 +127,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   </div>
 </section>
 <form id="f" autocomplete="off">
-<div class="part"><span>Partie 1</span><b>À remplir par le patient</b></div>
+<div class="part"><span>Partie 1</span><b class="kine-only">À remplir par le patient</b><b class="solo-only" hidden>À remplir par vous</b></div>
 <fieldset>
   <legend><h2><span class="n">01</span>Vous</h2></legend>
   <div class="row">
@@ -164,12 +170,43 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   </div>
   <label>Ce que vous aimez ou n'aimez pas faire<input name="gouts" placeholder="ex. j'aime courir, je déteste le gainage"></label>
   <label>Ce qui vous a déjà fait arrêter des exercices<small>Facultatif</small><input name="frein" placeholder="ex. manque de temps, je ne savais plus quoi faire"></label>
-  <label class="consent"><input type="checkbox" id="consent"><span>J'accepte que mon kiné transmette ces informations et celles de ma prise en charge à un prestataire chargé de mettre en forme mon programme, à l'aide d'outils numériques dont un assistant d'intelligence artificielle. Mon kiné reste le seul à décider de son contenu. Je peux retirer mon accord à tout moment en le disant à mon kiné.</span></label>
+  <label class="consent"><input type="checkbox" id="consent"><span class="kine-only">J'accepte que mon kiné transmette ces informations et celles de ma prise en charge à un prestataire chargé de mettre en forme mon programme, à l'aide d'outils numériques dont un assistant d'intelligence artificielle. Mon kiné reste le seul à décider de son contenu. Je peux retirer mon accord à tout moment en le disant à mon kiné.</span><span class="solo-only" hidden>J'accepte que ces informations, y compris celles sur ma santé, soient transmises à la personne qui prépare mon programme, qui utilise des outils numériques dont un assistant d'intelligence artificielle. Je peux retirer mon accord à tout moment : mes réponses sont alors supprimées.</span></label>
 </fieldset>
 
-<div class="part"><span>Partie 2</span><b>À remplir par le kiné</b></div>
+<fieldset class="solo-only" hidden>
+  <legend><h2><span class="n">03</span>Votre santé</h2></legend>
+  <p class="sub" style="margin:0">Questions inspirées du questionnaire PAR-Q+, utilisé avant de commencer une activité physique.</p>
+  <div class="parq" id="parq">
+    <label>Un médecin vous a-t-il déjà dit que vous aviez un problème cardiaque ou une tension artérielle élevée ?<select name="q1" data-parq><option value="">–</option><option value="Non">Non</option><option value="Oui">Oui</option></select></label>
+    <label>Ressentez-vous une douleur à la poitrine au repos, dans la vie quotidienne ou pendant un effort ?<select name="q2" data-parq><option value="">–</option><option value="Non">Non</option><option value="Oui">Oui</option></select></label>
+    <label>Avez-vous perdu l'équilibre à cause d'un vertige, ou perdu connaissance, au cours des 12 derniers mois ?<select name="q3" data-parq><option value="">–</option><option value="Non">Non</option><option value="Oui">Oui</option></select></label>
+    <label>Avez-vous une autre maladie chronique diagnostiquée (par exemple diabète, asthme) ?<select name="q4" data-parq><option value="">–</option><option value="Non">Non</option><option value="Oui">Oui</option></select></label>
+    <label>Prenez-vous des médicaments pour une maladie chronique ?<select name="q5" data-parq><option value="">–</option><option value="Non">Non</option><option value="Oui">Oui</option></select></label>
+    <label>Avez-vous (ou avez-vous eu ces 12 derniers mois) un problème d'os, d'articulation, de muscle ou de tendon qui pourrait s'aggraver avec plus d'activité physique ?<select name="q6" data-parq><option value="">–</option><option value="Non">Non</option><option value="Oui">Oui</option></select></label>
+    <label>Un médecin vous a-t-il dit de ne faire de l'activité physique que sous surveillance médicale ?<select name="q7" data-parq><option value="">–</option><option value="Non">Non</option><option value="Oui">Oui</option></select></label>
+    <label>Êtes-vous enceinte, ou avez-vous accouché il y a moins de 6 mois ?<select name="q8" data-parq><option value="">–</option><option value="Non">Non</option><option value="Oui">Oui</option></select></label>
+  </div>
+  <p class="note" id="parqWarn" hidden><b>Vous avez répondu « oui » à au moins une question.</b> Demandez l'avis de votre médecin avant de commencer un nouveau programme. Envoyez quand même la fiche : le programme en tiendra compte.</p>
+  <label>Si vous avez répondu « oui », précisez<small>Ou toute douleur, blessure ou gêne actuelle</small><textarea name="sante_detail" placeholder="ex. douleur au genou droit en descendant les escaliers"></textarea></label>
+  <label>Opérations ou blessures passées<small>Facultatif</small><input name="sante_ope" placeholder="ex. entorse de la cheville gauche en 2023"></label>
+</fieldset>
 
-<fieldset>
+<fieldset class="solo-only" hidden>
+  <legend><h2><span class="n">04</span>Votre entraînement</h2></legend>
+  <div class="row">
+    <label>Votre activité physique actuelle<select name="s_act"><option value="">–</option><option value="Aucune">Aucune</option><option value="Moins d'1 fois par semaine">Moins d'1 fois par semaine</option><option value="1 à 2 fois par semaine">1 à 2 fois par semaine</option><option value="3 fois ou plus par semaine">3 fois ou plus par semaine</option></select></label>
+    <label>Expérience en musculation<select name="s_exp"><option value="">–</option><option value="Aucune">Aucune</option><option value="Quelques mois">Quelques mois</option><option value="Plus d'1 an">Plus d'1 an</option></select></label>
+  </div>
+  <div class="row">
+    <label>Séances par semaine souhaitées<select name="s_freq"><option value="">–</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+    <label>Priorité principale<select name="s_prio"><option value="">–</option><option value="Forme générale">Forme générale</option><option value="Perdre du poids">Perdre du poids</option><option value="Prendre du muscle">Prendre du muscle</option><option value="Gagner en force">Gagner en force</option><option value="Endurance, cardio">Endurance, cardio</option><option value="Mobilité, souplesse">Mobilité, souplesse</option><option value="Performance dans mon sport">Performance dans mon sport</option></select></label>
+  </div>
+  <label>Zones à travailler en priorité<small>Facultatif</small><input name="s_zones" placeholder="ex. dos, jambes, gainage"></label>
+</fieldset>
+
+<div class="part kine-only"><span>Partie 2</span><b>À remplir par le kiné</b></div>
+
+<fieldset class="kine-only">
   <legend><h2><span class="n">03</span>Situation</h2></legend>
   <div class="row">
     <label>Pathologie ou opération<input name="patho" placeholder="ex. ligamentoplastie LCA (DIDT)"></label>
@@ -180,7 +217,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <label>Restrictions et contre-indications<small>Ce que le patient ne doit pas faire, et jusqu'à quand</small><textarea name="restrictions" placeholder="ex. pas de pivot ni de contact avant le test de M6"></textarea></label>
 </fieldset>
 
-<fieldset>
+<fieldset class="kine-only">
   <legend><h2><span class="n">04</span>Cadre</h2></legend>
   <div class="row">
     <label>Phase actuelle<input name="phase" placeholder="ex. Phase 2 · renforcement"></label>
@@ -190,7 +227,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <label>Critères pour passer à la phase suivante<textarea name="criteres" placeholder="ex. squat 1 jambe 3 × 8 propre ; hop test ≥ 90 %"></textarea></label>
 </fieldset>
 
-<fieldset>
+<fieldset class="kine-only">
   <legend><h2><span class="n">05</span>Exercices</h2></legend>
   <p class="sub" style="margin:0">Deux façons de faire, au choix : l'une, l'autre, ou les deux.</p>
   <div class="opt">
@@ -211,7 +248,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   </div>
 </fieldset>
 
-<fieldset>
+<fieldset class="kine-only">
   <legend><h2><span class="n">06</span>Sécurité et suivi</h2></legend>
   <label>Signaux d'arrêt propres à ce patient<small>En plus des règles générales (douleur vive, gonflement, instabilité)</small><textarea name="alertes" placeholder="ex. douleur > 3/10 au genou pendant les sauts"></textarea></label>
   <label>Message personnel au patient<small>Facultatif</small><textarea name="message" placeholder="ex. La régularité compte plus que la charge."></textarea></label>
@@ -365,6 +402,64 @@ const UI={
 "ex. genou aligné avec le 2e orteil":["e.g. knee in line with the 2nd toe","es. ginocchio allineato con il 2° dito del piede","p. ej. rodilla alineada con el 2.º dedo del pie"],
 "Attention / progression":["Caution / progression","Attenzione / progressione","Atención / progresión"],
 "ex. +2 kg si 3 × 10 facile":["e.g. +2 kg if 3 × 10 is easy","es. +2 kg se 3 × 10 è facile","p. ej. +2 kg si 3 × 10 resulta fácil"],
+/* mode sans kiné (?solo) */
+"Fiche programme · sans kiné":["Programme form · without a physio", "Scheda programma · senza fisioterapista", "Ficha de programa · sin fisioterapeuta"],
+"Votre programme sportif":["Your training programme", "Il tuo programma di allenamento", "Tu programa de entrenamiento"],
+"Remplissez cette fiche (5 minutes) : votre programme d'entraînement est préparé à partir de vos réponses. C'est un programme de forme général : il ne remplace pas l'avis d'un médecin ou d'un kiné.":["Fill in this form (5 minutes): your training programme is prepared from your answers. It is a general fitness programme: it does not replace advice from a doctor or physio.", "Compila questa scheda (5 minuti): il tuo programma di allenamento viene preparato a partire dalle tue risposte. È un programma di forma generale: non sostituisce il parere di un medico o di un fisioterapista.", "Rellena esta ficha (5 minutos): tu programa de entrenamiento se prepara a partir de tus respuestas. Es un programa de forma física general: no sustituye la opinión de un médico o de un fisioterapeuta."],
+"À remplir par vous":["To be filled in by you", "Da compilare a cura tua", "A rellenar por ti"],
+"J'accepte que ces informations, y compris celles sur ma santé, soient transmises à la personne qui prépare mon programme, qui utilise des outils numériques dont un assistant d'intelligence artificielle. Je peux retirer mon accord à tout moment : mes réponses sont alors supprimées.":["I agree that this information, including information about my health, may be passed on to the person preparing my programme, who uses digital tools including an artificial intelligence assistant. I can withdraw my consent at any time: my answers will then be deleted.", "Accetto che queste informazioni, comprese quelle sulla mia salute, siano trasmesse alla persona che prepara il mio programma, che utilizza strumenti digitali tra cui un assistente di intelligenza artificiale. Posso ritirare il mio consenso in qualsiasi momento: le mie risposte vengono allora cancellate.", "Acepto que esta información, incluida la relativa a mi salud, se transmita a la persona que prepara mi programa, que utiliza herramientas digitales, entre ellas un asistente de inteligencia artificial. Puedo retirar mi consentimiento en cualquier momento: mis respuestas se borrarán."],
+"Votre santé":["Your health", "La tua salute", "Tu salud"],
+"Questions inspirées du questionnaire PAR-Q+, utilisé avant de commencer une activité physique.":["Questions based on the PAR-Q+ questionnaire, used before starting physical activity.", "Domande ispirate al questionario PAR-Q+, usato prima di iniziare un'attività fisica.", "Preguntas basadas en el cuestionario PAR-Q+, que se usa antes de empezar una actividad física."],
+"Un médecin vous a-t-il déjà dit que vous aviez un problème cardiaque ou une tension artérielle élevée ?":["Has a doctor ever told you that you have a heart condition or high blood pressure?", "Un medico ti ha mai detto che hai un problema cardiaco o la pressione alta?", "¿Algún médico te ha dicho alguna vez que tienes un problema cardíaco o la tensión arterial alta?"],
+"Ressentez-vous une douleur à la poitrine au repos, dans la vie quotidienne ou pendant un effort ?":["Do you feel pain in your chest at rest, during daily activities or during exercise?", "Senti dolore al petto a riposo, nella vita quotidiana o durante uno sforzo?", "¿Sientes dolor en el pecho en reposo, en la vida diaria o durante un esfuerzo?"],
+"Avez-vous perdu l'équilibre à cause d'un vertige, ou perdu connaissance, au cours des 12 derniers mois ?":["Have you lost your balance because of dizziness, or lost consciousness, in the last 12 months?", "Hai perso l'equilibrio a causa di un capogiro, o perso conoscenza, negli ultimi 12 mesi?", "¿Has perdido el equilibrio por un mareo, o el conocimiento, en los últimos 12 meses?"],
+"Avez-vous une autre maladie chronique diagnostiquée (par exemple diabète, asthme) ?":["Have you been diagnosed with another chronic condition (for example diabetes, asthma)?", "Ti è stata diagnosticata un'altra malattia cronica (per esempio diabete, asma)?", "¿Te han diagnosticado otra enfermedad crónica (por ejemplo diabetes, asma)?"],
+"Prenez-vous des médicaments pour une maladie chronique ?":["Do you take medication for a chronic condition?", "Prendi farmaci per una malattia cronica?", "¿Tomas medicamentos para una enfermedad crónica?"],
+"Avez-vous (ou avez-vous eu ces 12 derniers mois) un problème d'os, d'articulation, de muscle ou de tendon qui pourrait s'aggraver avec plus d'activité physique ?":["Do you have (or have you had in the last 12 months) a bone, joint, muscle or tendon problem that could get worse with more physical activity?", "Hai (o hai avuto negli ultimi 12 mesi) un problema a ossa, articolazioni, muscoli o tendini che potrebbe peggiorare con più attività fisica?", "¿Tienes (o has tenido en los últimos 12 meses) un problema de huesos, articulaciones, músculos o tendones que podría empeorar con más actividad física?"],
+"Un médecin vous a-t-il dit de ne faire de l'activité physique que sous surveillance médicale ?":["Has a doctor told you to do physical activity only under medical supervision?", "Un medico ti ha detto di fare attività fisica solo sotto controllo medico?", "¿Algún médico te ha dicho que solo hagas actividad física bajo supervisión médica?"],
+"Êtes-vous enceinte, ou avez-vous accouché il y a moins de 6 mois ?":["Are you pregnant, or did you give birth less than 6 months ago?", "Sei incinta, o hai partorito meno di 6 mesi fa?", "¿Estás embarazada o has dado a luz hace menos de 6 meses?"],
+"Non":["No", "No", "No"],
+"Oui":["Yes", "Sì", "Sí"],
+"Vous avez répondu « oui » à au moins une question.":["You answered “yes” to at least one question.", "Hai risposto «sì» ad almeno una domanda.", "Has respondido «sí» al menos a una pregunta."],
+"Demandez l'avis de votre médecin avant de commencer un nouveau programme. Envoyez quand même la fiche : le programme en tiendra compte.":["Ask your doctor for advice before starting a new programme. Send the form anyway: the programme will take it into account.", "Chiedi il parere del tuo medico prima di iniziare un nuovo programma. Invia comunque la scheda: il programma ne terrà conto.", "Consulta a tu médico antes de empezar un nuevo programa. Envía la ficha de todos modos: el programa lo tendrá en cuenta."],
+"Si vous avez répondu « oui », précisez":["If you answered “yes”, give details", "Se hai risposto «sì», specifica", "Si has respondido «sí», especifica"],
+"Ou toute douleur, blessure ou gêne actuelle":["Or any current pain, injury or discomfort", "O qualsiasi dolore, infortunio o fastidio attuale", "O cualquier dolor, lesión o molestia actual"],
+"ex. douleur au genou droit en descendant les escaliers":["e.g. pain in the right knee going down stairs", "es. dolore al ginocchio destro scendendo le scale", "p. ej. dolor en la rodilla derecha al bajar escaleras"],
+"Opérations ou blessures passées":["Past operations or injuries", "Interventi o infortuni passati", "Operaciones o lesiones anteriores"],
+"ex. entorse de la cheville gauche en 2023":["e.g. sprained left ankle in 2023", "es. distorsione alla caviglia sinistra nel 2023", "p. ej. esguince de tobillo izquierdo en 2023"],
+"Votre entraînement":["Your training", "Il tuo allenamento", "Tu entrenamiento"],
+"Votre activité physique actuelle":["Your current physical activity", "La tua attività fisica attuale", "Tu actividad física actual"],
+"Aucune":["None", "Nessuna", "Ninguna"],
+"Moins d'1 fois par semaine":["Less than once a week", "Meno di una volta a settimana", "Menos de una vez por semana"],
+"1 à 2 fois par semaine":["1 to 2 times a week", "1-2 volte a settimana", "1 a 2 veces por semana"],
+"3 fois ou plus par semaine":["3 times a week or more", "3 volte o più a settimana", "3 veces o más por semana"],
+"Expérience en musculation":["Strength training experience", "Esperienza con i pesi", "Experiencia en musculación"],
+"Quelques mois":["A few months", "Qualche mese", "Unos meses"],
+"Plus d'1 an":["More than 1 year", "Più di 1 anno", "Más de 1 año"],
+"Séances par semaine souhaitées":["Sessions per week you want", "Sedute a settimana desiderate", "Sesiones por semana deseadas"],
+"Priorité principale":["Main priority", "Priorità principale", "Prioridad principal"],
+"Forme générale":["General fitness", "Forma generale", "Forma física general"],
+"Perdre du poids":["Lose weight", "Perdere peso", "Perder peso"],
+"Prendre du muscle":["Build muscle", "Mettere massa muscolare", "Ganar músculo"],
+"Gagner en force":["Get stronger", "Aumentare la forza", "Ganar fuerza"],
+"Endurance, cardio":["Endurance, cardio", "Resistenza, cardio", "Resistencia, cardio"],
+"Mobilité, souplesse":["Mobility, flexibility", "Mobilità, flessibilità", "Movilidad, flexibilidad"],
+"Performance dans mon sport":["Performance in my sport", "Prestazione nel mio sport", "Rendimiento en mi deporte"],
+"Zones à travailler en priorité":["Areas to work on first", "Zone su cui lavorare in priorità", "Zonas a trabajar en prioridad"],
+"ex. dos, jambes, gainage":["e.g. back, legs, core", "es. schiena, gambe, core", "p. ej. espalda, piernas, core"],
+"Mes fiches en cours":["My forms in progress", "Le mie schede in corso", "Mis fichas en curso"],
+"FICHE PROGRAMME SPORTIF (SANS KINÉ)":["TRAINING PROGRAMME FORM (NO PHYSIO)", "SCHEDA PROGRAMMA DI ALLENAMENTO (SENZA FISIOTERAPISTA)", "FICHA DE PROGRAMA DE ENTRENAMIENTO (SIN FISIOTERAPEUTA)"],
+"Santé (questions inspirées du PAR-Q+)":["Health (PAR-Q+ based questions)", "Salute (domande ispirate al PAR-Q+)", "Salud (preguntas basadas en el PAR-Q+)"],
+"Au moins un « oui » : avis médical conseillé avant de commencer.":["At least one “yes”: medical advice recommended before starting.", "Almeno un «sì»: parere medico consigliato prima di iniziare.", "Al menos un «sí»: se recomienda consultar al médico antes de empezar."],
+"Précisions":["Details", "Dettagli", "Detalles"],
+"Opérations/blessures passées":["Past operations/injuries", "Interventi/infortuni passati", "Operaciones/lesiones anteriores"],
+"Entraînement":["Training", "Allenamento", "Entrenamiento"],
+"Activité actuelle":["Current activity", "Attività attuale", "Actividad actual"],
+"Expérience musculation":["Strength training experience", "Esperienza con i pesi", "Experiencia en musculación"],
+"Séances/semaine souhaitées":["Sessions/week wanted", "Sedute/settimana desiderate", "Sesiones/semana deseadas"],
+"Priorité":["Priority", "Priorità", "Prioridad"],
+"Zones prioritaires":["Priority areas", "Zone prioritarie", "Zonas prioritarias"],
+"Cochez d'abord votre accord (en bas de la section 02).":["First tick your consent (at the bottom of section 02).", "Prima spunta il tuo consenso (in fondo alla sezione 02).", "Primero marca tu consentimiento (al final de la sección 02)."],
 /* messages dynamiques */
 "Le patient doit d'abord cocher son accord (partie 1).":["The patient must first tick their consent (part 1).","Il paziente deve prima spuntare il consenso (parte 1).","El paciente debe marcar primero su consentimiento (parte 1)."],
 "coché":["ticked","selezionato","marcado"],"cochés":["ticked","selezionati","marcados"],
@@ -464,6 +559,16 @@ function tr(root){
 }
 const lbl=i=>i.parentNode.textContent.trim();
 const f=document.getElementById('f'), list=document.getElementById('exList');
+/* ---------- mode sans kiné (?solo) : la personne remplit seule, pas de partie 2 ---------- */
+const SOLO=/[?&]solo\b/.test(location.search);
+if(SOLO){
+  document.querySelectorAll('.kine-only').forEach(e=>e.hidden=true);
+  document.querySelectorAll('.solo-only').forEach(e=>e.hidden=false);
+  document.getElementById('kToggle').textContent='Mes fiches en cours';
+}
+const parqWarn=document.getElementById('parqWarn');
+const syncParq=()=>{parqWarn.hidden=!SOLO||![...document.querySelectorAll('[data-parq]')].some(x=>x.value==='Oui');};
+document.getElementById('parq').addEventListener('change',syncParq);
 const SEANCES=['Séance A','Séance B','Séance C','Échauffement','Tous les jours'];
 let n=0;
 function addEx(){
@@ -518,7 +623,7 @@ function build(){
   const S_=SEP(), ln=(k,x)=>t(k)+S_+x;
   const mat=[...document.querySelectorAll('#materiel input:checked')].map(c=>c.value==='Autre'?t('Autre')+S_+((f.elements.matautre&&f.elements.matautre.value.trim())||t('non précisé')):lbl(c)).join(', ')||'–';
   const L=[];
-  L.push(t('FICHE PROGRAMME PATIENT'));
+  L.push(t(SOLO?'FICHE PROGRAMME SPORTIF (SANS KINÉ)':'FICHE PROGRAMME PATIENT'));
   if(LANG!=='fr')L.push('Langue : '+LANG.toUpperCase()+(VALIDE[LANG]?'':' (traduction de la fiche à valider)'));
   L.push('');
   const jours=[...document.querySelectorAll('#jours input:checked')].map(lbl).join(', ')||'–';
@@ -534,6 +639,21 @@ function build(){
   L.push(ln('Aime / n\'aime pas',v('gouts')));
   L.push(ln('Freins passés',v('frein')));
   L.push('');
+  if(SOLO){
+    L.push('# '+t('Santé (questions inspirées du PAR-Q+)'));
+    document.querySelectorAll('[data-parq]').forEach(x=>L.push('- '+x.parentNode.firstChild.nodeValue.trim()+S_+v(x.name)));
+    if([...document.querySelectorAll('[data-parq]')].some(x=>x.value==='Oui'))L.push('!! '+t('Au moins un « oui » : avis médical conseillé avant de commencer.'));
+    L.push(ln('Précisions',v('sante_detail')));
+    L.push(ln('Opérations/blessures passées',v('sante_ope')));
+    L.push('');
+    L.push('# '+t('Entraînement'));
+    L.push(ln('Activité actuelle',v('s_act')));
+    L.push(ln('Expérience musculation',v('s_exp')));
+    L.push(ln('Séances/semaine souhaitées',v('s_freq')));
+    L.push(ln('Priorité',v('s_prio')));
+    L.push(ln('Zones prioritaires',v('s_zones')));
+    return L.join('\n');
+  }
   L.push('# '+t('Partie kiné'));
   L.push('');
   L.push('# '+t('Situation'));
@@ -581,7 +701,7 @@ consent.addEventListener('change',()=>consent.closest('.consent').classList.remo
 function ok(){
   if(consent.checked)return true;
   const box=consent.closest('.consent');box.classList.add('miss');box.scrollIntoView({behavior:'smooth',block:'center'});
-  say(t('Le patient doit d\'abord cocher son accord (partie 1).'),true);return false;
+  say(t(SOLO?'Cochez d\'abord votre accord (en bas de la section 02).':'Le patient doit d\'abord cocher son accord (partie 1).'),true);return false;
 }
 const shareBtn=document.getElementById('share'), copyBtn=document.getElementById('copy'), doneBtn=document.getElementById('done');
 if(navigator.share){shareBtn.hidden=false;copyBtn.classList.add('ghost');}
@@ -644,6 +764,7 @@ function restore(d){
   out.value='';out.style.display='none';
   if(typeof filterSel==='function'){selq.value='';filterSel();}
   if(typeof syncMat==='function')syncMat();
+  if(typeof syncParq==='function')syncParq();
 }
 function label(d){return ((d.fields&&d.fields.patient)||'').trim()||t('Sans prénom');}
 function purge(){const all=store.get();if(!all)return;let ch=false;const now=Date.now();Object.keys(all).forEach(k=>{if(now-all[k].savedAt>TTL){delete all[k];ch=true;}});if(ch)store.set(all);}
